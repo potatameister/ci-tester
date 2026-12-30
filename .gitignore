@@ -2,6 +2,7 @@
 upstream/
 libs/
 build/
+.ci-cache/
 
 # Test harness generated output (matched in repo root or any tool subfolder)
 test-output/

@@ -41,49 +41,74 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install pypdfium2 pillow
 
+      - name: Cache downloaded dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            word-pdf/.ci-cache/kotlin-compiler-2.2.10
+            word-pdf/.ci-cache/libs
+          key: word-pdf-deps-v1-${{ runner.os }}-kotlin2.2.10-pdfbox2.0.27.0
+
       - name: Download PDFBox-Android 2.0.27.0 and dependencies
         run: |
           set -euo pipefail
-          mkdir -p libs build
+          LIB_DIR=".ci-cache/libs"
+          mkdir -p "$LIB_DIR" build
+          LIB_DIR_ABS="$PWD/$LIB_DIR"
           base="https://repo1.maven.org/maven2"
-          curl -fsSL --retry 3 -o libs/pdfbox-android-2.0.27.0.aar \
-            "$base/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.aar"
-          unzip -p libs/pdfbox-android-2.0.27.0.aar classes.jar > libs/pdfbox-android-2.0.27.0.jar
+          if [ ! -f "$LIB_DIR/pdfbox-android-2.0.27.0.jar" ] || \
+             [ ! -f "$LIB_DIR/pdfbox-resources.jar" ] || \
+             [ ! -f "$LIB_DIR/bcprov-jdk15to18-1.72.jar" ] || \
+             [ ! -f "$LIB_DIR/bcpkix-jdk15to18-1.72.jar" ] || \
+             [ ! -f "$LIB_DIR/bcutil-jdk15to18-1.72.jar" ]; then
+            curl -fsSL --retry 3 -o "$LIB_DIR/pdfbox-android-2.0.27.0.aar" \
+              "$base/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.aar"
+            unzip -p "$LIB_DIR/pdfbox-android-2.0.27.0.aar" classes.jar > "$LIB_DIR/pdfbox-android-2.0.27.0.jar"
 
-          # PDFBox-Android falls back to Class.getResourceAsStream on desktop;
-          # put the AAR assets (CMaps, glyph lists, AFM, fonts) on the classpath.
-          rm -rf build/aar-assets
-          mkdir -p build/aar-assets
-          unzip -q -o libs/pdfbox-android-2.0.27.0.aar 'assets/*' -d build/aar-assets
-          (cd build/aar-assets/assets && jar cf ../../../libs/pdfbox-resources.jar com)
-          rm -rf build/aar-assets
+            # PDFBox-Android falls back to Class.getResourceAsStream on desktop;
+            # put the AAR assets (CMaps, glyph lists, AFM, fonts) on the classpath.
+            rm -rf build/aar-assets
+            mkdir -p build/aar-assets
+            unzip -q -o "$LIB_DIR/pdfbox-android-2.0.27.0.aar" 'assets/*' -d build/aar-assets
+            (cd build/aar-assets/assets && jar cf "$LIB_DIR_ABS/pdfbox-resources.jar" com)
+            rm -rf build/aar-assets
 
-          # Transitive dependencies declared by pdfbox-android's POM.
-          for spec in \
-            "org/bouncycastle/bcprov-jdk15to18/1.72/bcprov-jdk15to18-1.72.jar" \
-            "org/bouncycastle/bcpkix-jdk15to18/1.72/bcpkix-jdk15to18-1.72.jar" \
-            "org/bouncycastle/bcutil-jdk15to18/1.72/bcutil-jdk15to18-1.72.jar"; do
-            file="$(basename "$spec")"
-            curl -fsSL --retry 3 -o "libs/$file" "$base/$spec"
-          done
-          ls -la libs
+            # Transitive dependencies declared by pdfbox-android's POM.
+            for spec in \
+              "org/bouncycastle/bcprov-jdk15to18/1.72/bcprov-jdk15to18-1.72.jar" \
+              "org/bouncycastle/bcpkix-jdk15to18/1.72/bcpkix-jdk15to18-1.72.jar" \
+              "org/bouncycastle/bcutil-jdk15to18/1.72/bcutil-jdk15to18-1.72.jar"; do
+              file="$(basename "$spec")"
+              if [ ! -f "$LIB_DIR/$file" ]; then
+                curl -fsSL --retry 3 -o "$LIB_DIR/$file" "$base/$spec"
+              fi
+            done
+          else
+            echo "Using cached PDFBox-Android dependencies from $LIB_DIR"
+          fi
+          ls -la "$LIB_DIR"
 
       - name: Download Kotlin compiler
         run: |
           set -euo pipefail
-          mkdir -p build
-          curl -fsSL --retry 3 -o build/kotlin-compiler-2.2.10.zip \
-            "https://github.com/JetBrains/kotlin/releases/download/v2.2.10/kotlin-compiler-2.2.10.zip"
-          unzip -q -o build/kotlin-compiler-2.2.10.zip -d build/kotlin
-          build/kotlin/kotlinc/bin/kotlinc -version
+          KOTLIN_DIR=".ci-cache/kotlin-compiler-2.2.10"
+          mkdir -p "$KOTLIN_DIR" build
+          if [ ! -x "$KOTLIN_DIR/kotlinc/bin/kotlinc" ]; then
+            curl -fsSL --retry 3 -o build/kotlin-compiler-2.2.10.zip \
+              "https://github.com/JetBrains/kotlin/releases/download/v2.2.10/kotlin-compiler-2.2.10.zip"
+            unzip -q -o build/kotlin-compiler-2.2.10.zip -d "$KOTLIN_DIR"
+          else
+            echo "Using cached Kotlin compiler from $KOTLIN_DIR"
+          fi
+          "$KOTLIN_DIR/kotlinc/bin/kotlinc" -version
 
       - name: Compile Android graphics shims
         run: |
           set -euo pipefail
           mkdir -p build/shims
-          CP="$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          CP="$(find .ci-cache/libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
           SHIM_SRC="$(find src/main/kotlin/android -name '*.kt' | sort)"
-          build/kotlin/kotlinc/bin/kotlinc \
+          .ci-cache/kotlin-compiler-2.2.10/kotlinc/bin/kotlinc \
             -jvm-target 17 -cp "$CP" \
             -d build/shims $SHIM_SRC
 
@@ -103,8 +128,8 @@ jobs:
             fi
             UPSTREAM_SRC="$UPSTREAM_SRC $path"
           done
-          CP="$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
-          build/kotlin/kotlinc/bin/kotlinc \
+          CP="$(find .ci-cache/libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          .ci-cache/kotlin-compiler-2.2.10/kotlinc/bin/kotlinc \
             -jvm-target 17 -include-runtime -cp "$CP:build/shims" \
             -d build/converter.jar $CLI_SRC $UPSTREAM_SRC
           ls -la build/converter.jar
@@ -112,14 +137,18 @@ jobs:
       - name: Install LibreOffice
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+          if command -v soffice >/dev/null 2>&1 && command -v fc-list >/dev/null 2>&1 && fc-list | grep -i 'Liberation Serif' >/dev/null; then
+            echo "LibreOffice and Liberation fonts already installed; skipping apt-get"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+          fi
 
       - name: Convert fixtures and build previews
         run: |
           set -euo pipefail
           mkdir -p output preview pages
-          CP="build/converter.jar:build/shims:$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          CP="build/converter.jar:build/shims:$(find .ci-cache/libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
           for pdf in fixtures/*.pdf; do
             name="$(basename "$pdf" .pdf)"
             echo "=== Converting $name ==="
