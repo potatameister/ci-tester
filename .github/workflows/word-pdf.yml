@@ -1,0 +1,147 @@
+name: word-pdf
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  word-pdf-jvm-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: word-pdf
+    steps:
+      - name: Checkout test harness repo
+        uses: actions/checkout@v4
+
+      - name: Checkout PaperKnifePlus develop sources
+        uses: actions/checkout@v4
+        with:
+          repository: potatameister/PaperKnifePlus
+          ref: develop
+          path: upstream
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          set -euo pipefail
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pypdfium2 pillow
+
+      - name: Download PDFBox-Android 2.0.27.0 and dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p libs build
+          base="https://repo1.maven.org/maven2"
+          curl -fsSL --retry 3 -o libs/pdfbox-android-2.0.27.0.aar \
+            "$base/com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.aar"
+          unzip -p libs/pdfbox-android-2.0.27.0.aar classes.jar > libs/pdfbox-android-2.0.27.0.jar
+
+          # PDFBox-Android falls back to Class.getResourceAsStream on desktop;
+          # put the AAR assets (CMaps, glyph lists, AFM, fonts) on the classpath.
+          rm -rf build/aar-assets
+          mkdir -p build/aar-assets
+          unzip -q -o libs/pdfbox-android-2.0.27.0.aar 'assets/*' -d build/aar-assets
+          (cd build/aar-assets/assets && jar cf ../../../libs/pdfbox-resources.jar com)
+          rm -rf build/aar-assets
+
+          # Transitive dependencies declared by pdfbox-android's POM.
+          for spec in \
+            "org/bouncycastle/bcprov-jdk15to18/1.72/bcprov-jdk15to18-1.72.jar" \
+            "org/bouncycastle/bcpkix-jdk15to18/1.72/bcpkix-jdk15to18-1.72.jar" \
+            "org/bouncycastle/bcutil-jdk15to18/1.72/bcutil-jdk15to18-1.72.jar"; do
+            file="$(basename "$spec")"
+            curl -fsSL --retry 3 -o "libs/$file" "$base/$spec"
+          done
+          ls -la libs
+
+      - name: Download Kotlin compiler
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          curl -fsSL --retry 3 -o build/kotlin-compiler-2.2.10.zip \
+            "https://github.com/JetBrains/kotlin/releases/download/v2.2.10/kotlin-compiler-2.2.10.zip"
+          unzip -q -o build/kotlin-compiler-2.2.10.zip -d build/kotlin
+          build/kotlin/kotlinc/bin/kotlinc -version
+
+      - name: Compile Android graphics shims
+        run: |
+          set -euo pipefail
+          mkdir -p build/shims
+          CP="$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          SHIM_SRC="$(find src/main/kotlin/android -name '*.kt' | sort)"
+          build/kotlin/kotlinc/bin/kotlinc \
+            -jvm-target 17 -cp "$CP" \
+            -d build/shims $SHIM_SRC
+
+      - name: Compile converter against upstream PaperKnifePlus sources
+        run: |
+          set -euo pipefail
+          CLI_SRC="$(find src/main/kotlin/citest -name '*.kt' | sort)"
+          UPSTREAM_DIR="../upstream/app/src/main/java/com/paperknifeplus/app/data/docx"
+          UPSTREAM_SRC=""
+          for f in \
+            DocxWriter.kt PdfTextLayout.kt PdfPageLayout.kt PdfFontStyle.kt \
+            PdfFigures.kt PdfToDocx.kt; do
+            path="$UPSTREAM_DIR/$f"
+            if [ ! -f "$path" ]; then
+              echo "Error: missing upstream source: $path" >&2
+              exit 1
+            fi
+            UPSTREAM_SRC="$UPSTREAM_SRC $path"
+          done
+          CP="$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          build/kotlin/kotlinc/bin/kotlinc \
+            -jvm-target 17 -include-runtime -cp "$CP:build/shims" \
+            -d build/converter.jar $CLI_SRC $UPSTREAM_SRC
+          ls -la build/converter.jar
+
+      - name: Install LibreOffice
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+
+      - name: Convert fixtures and build previews
+        run: |
+          set -euo pipefail
+          mkdir -p output preview pages
+          CP="build/converter.jar:build/shims:$(find libs -maxdepth 1 -name '*.jar' | sort | tr '\n' ':')"
+          for pdf in fixtures/*.pdf; do
+            name="$(basename "$pdf" .pdf)"
+            echo "=== Converting $name ==="
+            python3 scripts/render_pages.py "$pdf" "pages/$name" 150
+            java -cp "$CP" citest.MainKt "$pdf" "output/$name.docx" "pages/$name"
+            soffice --headless --convert-to pdf --outdir output "output/$name.docx"
+            if [ ! -f "output/$name.pdf" ]; then
+              echo "Error: LibreOffice did not create output/$name.pdf" >&2
+              exit 1
+            fi
+            python3 scripts/make_previews.py \
+              --source "$pdf" \
+              --converted "output/$name.pdf" \
+              --outdir "preview/$name" \
+              --max-pages 3
+          done
+
+      - name: Upload conversion artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: converter-output
+          path: |
+            word-pdf/output/**
+            word-pdf/preview/**
+          if-no-files-found: error

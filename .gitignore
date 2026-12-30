@@ -1,0 +1,14 @@
+# Checked-out / downloaded dependencies (workflow fetches these)
+upstream/
+libs/
+build/
+
+# Test harness generated output (matched in repo root or any tool subfolder)
+test-output/
+pages/
+output/
+preview/
+
+# Python cache
+__pycache__/
+*.pyc
