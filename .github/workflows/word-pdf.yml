@@ -120,7 +120,7 @@ jobs:
           UPSTREAM_SRC=""
           for f in \
             DocxWriter.kt PdfTextLayout.kt PdfPageLayout.kt PdfFontStyle.kt \
-            PdfFigures.kt PdfToDocx.kt; do
+            PdfFigures.kt PdfToDocx.kt GlyphNameUnicode.kt; do
             path="$UPSTREAM_DIR/$f"
             if [ ! -f "$path" ]; then
               echo "Error: missing upstream source: $path" >&2
