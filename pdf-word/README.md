@@ -1,4 +1,4 @@
-# word-pdf — PaperKnife+ PDF → Word JVM harness
+# pdf-word — PaperKnife+ PDF → Word JVM harness
 
 This folder tests the **real PaperKnife+ PDF → DOCX conversion core** on a
 desktop JVM (no Android device/emulator, no emulator, no Android SDK) using the
@@ -52,7 +52,7 @@ PDFBox-Android's AAR `assets/` resources are repackaged into
 ## Repository layout
 
 ```
-word-pdf/
+pdf-word/
 ├── README.md
 ├── fixtures/                 # committed test input PDFs + provenance README
 ├── scripts/
@@ -64,7 +64,7 @@ word-pdf/
 ```
 
 The GitHub Actions workflow lives at the repo root in
-`.github/workflows/word-pdf.yml` (with `working-directory: word-pdf`). Other
+`.github/workflows/pdf-word.yml` (with `working-directory: pdf-word`). Other
 tools can be added later as sibling folders under the repo root with their own
 workflow/setup; the shared `.gitignore` already ignores generated
 `libs/`, `build/`, `pages/`, `output/`, `preview/` and `upstream/` directories
@@ -78,7 +78,7 @@ repo (here `../PaperKnife-develop`, or pass any path in `UPSTREAM_DIR`). For
 end-to-end previews you also need LibreOffice (`soffice`).
 
 ```bash
-cd word-pdf
+cd pdf-word
 python3 -m pip install pypdfium2 pillow
 
 # 1. Fetch PDFBox-Android 2.0.27.0 + its POM dependencies into libs/
@@ -128,7 +128,7 @@ PDF load / conversion / image failure, `0` on success.
 
 ## CI
 
-Workflow: `.github/workflows/word-pdf.yml` on `ubuntu-latest`.
+Workflow: `.github/workflows/pdf-word.yml` on `ubuntu-latest`.
 
 - Triggers: `push`, `workflow_dispatch`.
 - Checks out this repo and `potatameister/PaperKnifePlus@develop` into `upstream`.
@@ -138,8 +138,8 @@ Workflow: `.github/workflows/word-pdf.yml` on `ubuntu-latest`.
 - Compiles the harness and upstream converter core, then processes every
   `fixtures/*.pdf`: renders pages, runs `citest.MainKt`, converts DOCX → PDF
   with LibreOffice, and generates up to 3 preview pages per fixture.
-- Uploads artifact `converter-output` with `word-pdf/output/**` and
-  `word-pdf/preview/**`.
+- Uploads artifact `converter-output` with `pdf-word/output/**` and
+  `pdf-word/preview/**`.
 
 ## Approximation notes & limitations
 
@@ -159,7 +159,7 @@ Workflow: `.github/workflows/word-pdf.yml` on `ubuntu-latest`.
 
 ## License
 
-This test harness (`word-pdf/` and the workflow) is provided under
+This test harness (`pdf-word/` and the workflow) is provided under
 **GPL-3.0**. Upstream PaperKnife+ code is fetched at CI time and keeps its own
 license; PDFBox-Android and its dependencies (Apache-2.0 / BouncyCastle) and
 the test PDF fixtures keep their respective licenses listed in

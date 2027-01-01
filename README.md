@@ -6,7 +6,7 @@ independent test suites.
 
 | Folder | Tool | What it tests |
 |--------|------|---------------|
-| [`word-pdf/`](word-pdf/README.md) | PDF → Word conversion | Compiles PaperKnife+'s real `data/docx` core from the public `develop` branch, converts real PDF fixtures on a desktop JVM and renders source-vs-converted previews. |
+| [`pdf-word/`](pdf-word/README.md) | PDF → Word conversion | Compiles PaperKnife+'s real `data/docx` core from the public `develop` branch, converts real PDF fixtures on a desktop JVM and renders source-vs-converted previews. |
 
 The harnesses are test code only and are provided under GPL-3.0. PaperKnife+
 itself and third-party dependencies keep their own licenses; see each folder's

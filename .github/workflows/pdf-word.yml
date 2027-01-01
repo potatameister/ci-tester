@@ -1,4 +1,4 @@
-name: word-pdf
+name: pdf-word
 
 on:
   push:
@@ -8,11 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  word-pdf-jvm-test:
+  pdf-word-jvm-test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: word-pdf
+        working-directory: pdf-word
     steps:
       - name: Checkout test harness repo
         uses: actions/checkout@v4
@@ -45,9 +45,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            word-pdf/.ci-cache/kotlin-compiler-2.2.10
-            word-pdf/.ci-cache/libs
-          key: word-pdf-deps-v1-${{ runner.os }}-kotlin2.2.10-pdfbox2.0.27.0
+            pdf-word/.ci-cache/kotlin-compiler-2.2.10
+            pdf-word/.ci-cache/libs
+          key: pdf-word-deps-v1-${{ runner.os }}-kotlin2.2.10-pdfbox2.0.27.0
 
       - name: Download PDFBox-Android 2.0.27.0 and dependencies
         run: |
@@ -171,6 +171,6 @@ jobs:
         with:
           name: converter-output
           path: |
-            word-pdf/output/**
-            word-pdf/preview/**
+            pdf-word/output/**
+            pdf-word/preview/**
           if-no-files-found: error
