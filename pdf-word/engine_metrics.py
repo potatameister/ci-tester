@@ -85,6 +85,70 @@ def fmt_chars(measurement):
     return "n/a" if measurement[1] is None else str(measurement[1])
 
 
+def pos_geometry(path, page_number):
+    """Return (first_y_top, last_y_top, nlines) for a 1-based page.
+
+    Coordinates are top-origin points derived from pdfium character boxes.
+    Returns None when the file/page cannot be read.
+    """
+    if not path.is_file():
+        return None
+    doc = None
+    page = None
+    textpage = None
+    try:
+        doc = open_pdf(path)
+        if page_number < 1 or page_number > len(doc):
+            return None
+        page = doc[page_number - 1]
+        width, height = page.get_size()
+        textpage = page.get_textpage()
+        count = textpage.count_chars()
+        rows = []
+        for index in range(count):
+            try:
+                char = textpage.get_text_range(index, 1)
+            except Exception:
+                continue
+            if not char or char.isspace():
+                continue
+            try:
+                left, bottom, right, top = textpage.get_charbox(index)
+            except Exception:
+                continue
+            y_top = height - bottom
+            if y_top != y_top:  # NaN guard
+                continue
+            rows.append(y_top)
+        if not rows:
+            return None
+        rows.sort()
+        lines = []
+        for y in rows:
+            if lines and abs(y - lines[-1]) <= 1.5:
+                continue
+            lines.append(y)
+        return lines[0], lines[-1], len(lines)
+    except Exception:
+        return None
+    finally:
+        if textpage is not None:
+            try:
+                textpage.close()
+            except Exception:
+                pass
+        if page is not None:
+            try:
+                page.close()
+            except Exception:
+                pass
+        if doc is not None:
+            try:
+                doc.close()
+            except Exception:
+                pass
+
+
 def main():
     fixtures_dir = Path("fixtures")
     output_dir = Path("output")
@@ -127,6 +191,27 @@ def main():
         )
         print(line, flush=True)
         metric_lines.append(line)
+
+        for engine, engine_path in (
+            ("lo", output_dir / f"{fixture}.pdf"),
+            ("gdocs", gdocs_dir / f"{fixture}.pdf"),
+        ):
+            for page_number in (1, 2):
+                geometry = pos_geometry(engine_path, page_number)
+                if geometry is None:
+                    print(
+                        f"POS {fixture} {engine} p{page_number} "
+                        "first_y_top=missing last_y_top=missing nlines=missing",
+                        flush=True,
+                    )
+                else:
+                    first_y, last_y, nlines = geometry
+                    print(
+                        f"POS {fixture} {engine} p{page_number} "
+                        f"first_y_top={first_y:.2f} last_y_top={last_y:.2f} "
+                        f"nlines={nlines}",
+                        flush=True,
+                    )
 
         if source is None or lo is None or gdocs is None:
             status = "MISSING"
