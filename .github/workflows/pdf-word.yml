@@ -166,11 +166,38 @@ jobs:
               --max-pages 3
           done
 
-      - name: Upload conversion artifacts
+      - name: Render DOCX with Google Docs
+        run: python3 gdocs_export.py
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+
+      - name: Compute engine metrics
+        if: always()
+        run: python3 engine_metrics.py
+
+      - name: Upload outputs (DOCX + LibreOffice PDF)
         uses: actions/upload-artifact@v4
         with:
-          name: converter-output
+          name: outputs-core
           path: |
-            pdf-word/output/**
+            pdf-word/output/*.docx
+            pdf-word/output/*.pdf
+          if-no-files-found: error
+
+      - name: Upload Google Docs PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdocs-pdf
+          path: |
+            pdf-word/gdocs/*.pdf
+          if-no-files-found: error
+
+      - name: Upload previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: |
             pdf-word/preview/**
           if-no-files-found: error
