@@ -141,6 +141,16 @@ Workflow: `.github/workflows/pdf-word.yml` on `ubuntu-latest`.
 - Uploads artifact `converter-output` with `pdf-word/output/**` and
   `pdf-word/preview/**`.
 
+### Fixture set
+
+All fixtures are discovered via the `fixtures/*.pdf` glob (no explicit file
+lists): 5 original fixtures plus 5 open-license additions — single-column
+PLOS ONE article (`plos-smartphone.pdf`), two-column MDPI article
+(`mdpi-ac-motor.pdf`), fillable IRS W-9 form (`irs-w9.pdf`), 6-page USGS fact
+sheet with maps/tables (`usgs-africa-minerals.pdf`), and a 16:9 landscape NIST
+slide deck (`nist-devops-slides.pdf`). See `fixtures/README.md` for source
+URLs, licenses, page counts and SHA-256 checksums.
+
 ## Approximation notes & limitations
 
 - The harness tests the textual/layout/figure DOCX generation path and the
