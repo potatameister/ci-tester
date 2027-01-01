@@ -75,6 +75,49 @@ def measure(path):
         return measure_fallback(path)
 
 
+def page_char_counts(path):
+    """Return per-page visible character counts, or None on failure."""
+    if not path.is_file():
+        return None
+    doc = None
+    try:
+        doc = open_pdf(path)
+        counts = []
+        for index in range(len(doc)):
+            page = None
+            textpage = None
+            try:
+                page = doc[index]
+                textpage = page.get_textpage()
+                try:
+                    text = textpage.get_text_range()
+                except AttributeError:
+                    text = textpage.get_text_bounded()
+                counts.append(sum(1 for ch in text if not ch.isspace()))
+            except Exception:
+                counts.append(-1)
+            finally:
+                if textpage is not None:
+                    try:
+                        textpage.close()
+                    except Exception:
+                        pass
+                if page is not None:
+                    try:
+                        page.close()
+                    except Exception:
+                        pass
+        return counts
+    except Exception:
+        return None
+    finally:
+        if doc is not None:
+            try:
+                doc.close()
+            except Exception:
+                pass
+
+
 def fmt_value(value):
     return "missing" if value is None else str(value)
 
@@ -212,6 +255,17 @@ def main():
                         f"nlines={nlines}",
                         flush=True,
                     )
+
+        for engine, engine_path in (
+            ("lo", output_dir / f"{fixture}.pdf"),
+            ("gdocs", gdocs_dir / f"{fixture}.pdf"),
+        ):
+            counts = page_char_counts(engine_path)
+            if counts is not None and source_pages is not None and len(counts) != source_pages:
+                summary = " ".join(
+                    f"p{index + 1}={count}" for index, count in enumerate(counts)
+                )
+                print(f"PAGECHARS {fixture} {engine} {summary}", flush=True)
 
         if source is None or lo is None or gdocs is None:
             status = "MISSING"
