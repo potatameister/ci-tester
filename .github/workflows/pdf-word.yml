@@ -177,6 +177,28 @@ jobs:
         if: always()
         run: python3 engine_metrics.py
 
+      - name: Build focus-diff for gmd-lambda-pflotran
+        run: |
+          set -euo pipefail
+          rm -rf focus
+          python3 scripts/make_focus.py \
+            --fixture fixtures/gmd-lambda-pflotran.pdf \
+            --lo output/gmd-lambda-pflotran.pdf \
+            --gdocs gdocs/gmd-lambda-pflotran.pdf \
+            --outdir focus \
+            --dpi 100 \
+            --quality 65
+          ls -la focus
+
+      - name: Upload focus-diff
+        uses: actions/upload-artifact@v4
+        with:
+          name: focus-diff
+          path: |
+            pdf-word/focus/**
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload outputs (DOCX + LibreOffice PDF)
         uses: actions/upload-artifact@v4
         with:

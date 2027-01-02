@@ -144,12 +144,20 @@ Workflow: `.github/workflows/pdf-word.yml` on `ubuntu-latest`.
 ### Fixture set
 
 All fixtures are discovered via the `fixtures/*.pdf` glob (no explicit file
-lists): 5 original fixtures plus 5 open-license additions — single-column
+lists): 5 original fixtures plus 6 open-license additions — single-column
 PLOS ONE article (`plos-smartphone.pdf`), two-column MDPI article
 (`mdpi-ac-motor.pdf`), fillable IRS W-9 form (`irs-w9.pdf`), 6-page USGS fact
-sheet with maps/tables (`usgs-africa-minerals.pdf`), and a 16:9 landscape NIST
-slide deck (`nist-devops-slides.pdf`). See `fixtures/README.md` for source
-URLs, licenses, page counts and SHA-256 checksums.
+sheet with maps/tables (`usgs-africa-minerals.pdf`), a 16:9 landscape NIST
+slide deck (`nist-devops-slides.pdf`), and a 14-page two-column GMD article
+with equations/figures (`gmd-lambda-pflotran.pdf`). See `fixtures/README.md`
+for source URLs, licenses, page counts and SHA-256 checksums.
+
+### Focus-diff artifact
+
+For `gmd-lambda-pflotran.pdf` the workflow also builds a compact `focus/`
+directory (uploaded as artifact `focus-diff`): `lo.pdf` and `gdocs.pdf` copies
+of the converted outputs plus `page-XX-compare.jpg` side-by-side source vs
+LibreOffice renders for every page at 100 dpi, JPEG quality 65.
 
 ## Approximation notes & limitations
 

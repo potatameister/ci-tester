@@ -16,11 +16,13 @@ original licenses.
 | `irs-w9.pdf` | https://www.irs.gov/pub/irs-pdf/fw9.pdf | U.S. Government work (public domain) | 6-page fillable IRS Form W-9 (Rev. March 2024) with boxes and instructions. |
 | `usgs-africa-minerals.pdf` | https://pubs.usgs.gov/fs/2024/3029/fs20243029.pdf | U.S. Government work (public domain; USGS) | 6-page USGS Fact Sheet 2024-3029 with maps, charts and tables. |
 | `nist-devops-slides.pdf` | https://www.nccoe.nist.gov/sites/default/files/2022-09/DevOps%2C%20Security%2C%20and%20Open%20Source%20Software.pdf | CC-BY-4.0 (stated in slides; individual images may have their own noted licenses) | 16-page 16:9 landscape slide deck (NIST NCCoE / Linux Foundation). |
+| `gmd-lambda-pflotran.pdf` | https://gmd.copernicus.org/articles/17/8955/2024/gmd-17-8955-2024.pdf | CC-BY 4.0 ("This work is distributed under the Creative Commons Attribution 4.0 License"; © Author(s) 2024) | 14-page two-column GMD article (Muller et al., `10.5194/gmd-17-8955-2024`) with numbered equations, 8 figures, 1 table and running headers/page numbers. |
 
 SHA-256 checksums:
 
 ```
 f7a44ca650d951cfea007440cda297dabbf2cf0c8f77a948a580cc0e99496725  images.pdf
+b43532feb37e1179fa35f93fc9854a12786f846853bda2c7a078d0fd4ded2307  gmd-lambda-pflotran.pdf
 2d420cbb4123dcf1fb82595b2359cfbb5d81f00b9df9d359fcc7af361d093f53  irs-w9.pdf
 9568cf9ddfd09b921f95fef94a7a7fbb0b3db583773cb3cb13438c8552ac0df0  mdpi-ac-motor.pdf
 48161d0f8e20b557b85ad95bba875996aa16f86de51643a1acb39f7cc80a954f  nist-devops-slides.pdf
