@@ -13,6 +13,8 @@ jobs:
     defaults:
       run:
         working-directory: pdf-word
+    env:
+      FOCUS_FIXTURE: uspto-us10000000b2
     steps:
       - name: Checkout test harness repo
         uses: actions/checkout@v4
@@ -177,14 +179,14 @@ jobs:
         if: always()
         run: python3 engine_metrics.py
 
-      - name: Build focus-diff for gmd-lambda-pflotran
+      - name: Build focus-diff for ${{ env.FOCUS_FIXTURE }}
         run: |
           set -euo pipefail
           rm -rf focus
           python3 scripts/make_focus.py \
-            --fixture fixtures/gmd-lambda-pflotran.pdf \
-            --lo output/gmd-lambda-pflotran.pdf \
-            --gdocs gdocs/gmd-lambda-pflotran.pdf \
+            --fixture "fixtures/${FOCUS_FIXTURE}.pdf" \
+            --lo "output/${FOCUS_FIXTURE}.pdf" \
+            --gdocs "gdocs/${FOCUS_FIXTURE}.pdf" \
             --outdir focus \
             --dpi 100 \
             --quality 65

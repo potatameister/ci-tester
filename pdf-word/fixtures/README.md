@@ -17,6 +17,7 @@ original licenses.
 | `usgs-africa-minerals.pdf` | https://pubs.usgs.gov/fs/2024/3029/fs20243029.pdf | U.S. Government work (public domain; USGS) | 6-page USGS Fact Sheet 2024-3029 with maps, charts and tables. |
 | `nist-devops-slides.pdf` | https://www.nccoe.nist.gov/sites/default/files/2022-09/DevOps%2C%20Security%2C%20and%20Open%20Source%20Software.pdf | CC-BY-4.0 (stated in slides; individual images may have their own noted licenses) | 16-page 16:9 landscape slide deck (NIST NCCoE / Linux Foundation). |
 | `gmd-lambda-pflotran.pdf` | https://gmd.copernicus.org/articles/17/8955/2024/gmd-17-8955-2024.pdf | CC-BY 4.0 ("This work is distributed under the Creative Commons Attribution 4.0 License"; © Author(s) 2024) | 14-page two-column GMD article (Muller et al., `10.5194/gmd-17-8955-2024`) with numbered equations, 8 figures, 1 table and running headers/page numbers. |
+| `uspto-us10000000b2.pdf` | https://patentimages.storage.googleapis.com/c0/d5/f7/86ad5b42759506/US10000000.pdf (linked from https://patents.google.com/patent/US10000000B2/en) | U.S. Government work (public domain; USPTO patent publication, 17 U.S.C. §105) | 13-page text-based U.S. Patent US 10,000,000 B2 ("Coherent LADAR using intra-pixel quadrature detection", Marron, Jun. 19, 2018): front page, cited references, 6 drawing sheets (FIGS. 1A–4) and two-column description with line numbers (5, 10, 15, …), running headers and claims. Text-extractable (30,587 non-whitespace chars), unencrypted. |
 
 SHA-256 checksums:
 
@@ -32,4 +33,5 @@ b43532feb37e1179fa35f93fc9854a12786f846853bda2c7a078d0fd4ded2307  gmd-lambda-pfl
 a6db6d2f5e4f97e1e28a5919a875a40b89e38d0229b33cc023ca4d353f3ab3ec  tamreview.pdf
 3662ff519e485810520552bf301d8c3b2b917fd2f83303f4965d7abed367e113  tracemonkey.pdf
 3185017ddf5c7f09ba980363f19bb28184620b43f99de831342496c750c50b09  usgs-africa-minerals.pdf
+010e13fe4e4aa974f8668e14a7a189e99755f4e993149f36e8ea5c47d696e861  uspto-us10000000b2.pdf
 ```
