@@ -158,10 +158,11 @@ for source URLs, licenses, page counts and SHA-256 checksums.
 
 For `uspto-us10000000b2.pdf` the workflow also builds a compact `focus/`
 directory (uploaded as artifact `focus-diff`): `lo.pdf` and `gdocs.pdf` copies
-of the converted outputs plus `page-XX-compare.jpg` side-by-side source vs
-LibreOffice renders for every page at 100 dpi, JPEG quality 65. The focus
-fixture is selected by the job-level `FOCUS_FIXTURE` variable in the workflow
-(only one focus fixture at a time).
+of the converted outputs (Ghostscript-downsampled to keep the artifact small,
+since the converted patent expands to 48–60 pages with large figure bitmaps)
+plus `page-XX-compare.jpg` side-by-side source vs LibreOffice renders for every
+page at 80 dpi, JPEG quality 55. The focus fixture is selected by the job-level
+`FOCUS_FIXTURE` variable in the workflow (only one focus fixture at a time).
 
 ## Approximation notes & limitations
 

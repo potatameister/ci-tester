@@ -182,15 +182,32 @@ jobs:
       - name: Build focus-diff for ${{ env.FOCUS_FIXTURE }}
         run: |
           set -euo pipefail
-          rm -rf focus
+          rm -rf focus focus-src
+          mkdir -p focus-src
+          # The patent fixture's converted PDFs embed large figure bitmaps and
+          # expand to 48-60 pages; downsampling with Ghostscript keeps the
+          # focus-diff artifact under ~6MB while preserving page counts.
+          if ! command -v gs >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ghostscript
+          fi
+          gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 \
+            -dPDFSETTINGS=/screen -dDetectDuplicateImages=true \
+            -dAutoRotatePages=/None \
+            -sOutputFile="focus-src/lo.pdf" "output/${FOCUS_FIXTURE}.pdf"
+          gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 \
+            -dPDFSETTINGS=/screen -dDetectDuplicateImages=true \
+            -dAutoRotatePages=/None \
+            -sOutputFile="focus-src/gdocs.pdf" "gdocs/${FOCUS_FIXTURE}.pdf"
           python3 scripts/make_focus.py \
             --fixture "fixtures/${FOCUS_FIXTURE}.pdf" \
-            --lo "output/${FOCUS_FIXTURE}.pdf" \
-            --gdocs "gdocs/${FOCUS_FIXTURE}.pdf" \
+            --lo focus-src/lo.pdf \
+            --gdocs focus-src/gdocs.pdf \
             --outdir focus \
-            --dpi 100 \
-            --quality 65
+            --dpi 80 \
+            --quality 55
           ls -la focus
+          rm -rf focus-src
 
       - name: Upload focus-diff
         uses: actions/upload-artifact@v4
